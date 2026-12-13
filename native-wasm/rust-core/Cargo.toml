@@ -1,0 +1,19 @@
+[package]
+name = "rust_core"
+version = "1.0.0"
+edition = "2021"
+description = "Funciones puras de alto computo para rblx-detective-osint: cruce masivo de groupId/ownerId, BFS del grafo de alts y agregacion/filtrado del historial 45d."
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+# Sin dependencias: no_std puro, el .wasm pesa unos KB.
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = true
