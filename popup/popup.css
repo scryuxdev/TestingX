@@ -1,0 +1,121 @@
+/* RBLX Detective OSINT - popup/popup.css
+   v1.8: tema monocromo tipo intelbyte (negro/blanco, hairlines, labels
+   monospace), coherente con el panel. Sin verde. */
+
+body {
+  width: 340px;
+  margin: 0;
+  background:
+    radial-gradient(80% 50% at 22% 0%, rgba(255, 255, 255, 0.05), transparent 60%),
+    #050506;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+h1 {
+  margin: 0;
+  font-family: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #fff;
+}
+h2 {
+  margin: 0 0 8px;
+  font-family: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.card {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+.rowbtns { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+.btn {
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.btn:hover { background: #fff; color: #050506; border-color: #fff; }
+.btn.ghost { background: transparent; }
+
+/* v1.2: selector de modo Normal <-> Detective OSINT */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.seg-btn { text-align: center; }
+.seg-btn.active {
+  background: #fff;
+  border-color: #fff;
+  color: #050506;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f2f2f2;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  margin-bottom: 4px;
+  transition: border-color 0.25s ease;
+}
+.input::placeholder { color: rgba(255, 255, 255, 0.34); }
+.input:focus { outline: none; border-color: rgba(255, 255, 255, 0.45); }
+
+.wrow {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0;
+}
+.wrow input {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f2f2f2;
+  border-radius: 8px;
+  padding: 4px 7px;
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dim { color: rgba(255, 255, 255, 0.5); }
+.small { font-size: 11px; line-height: 1.55; }
+.ok { color: #fff; }
+.err { color: #c9a15b; }
+
+/* Checkboxes en clave monocroma */
+input[type="checkbox"] { accent-color: #fff; }
+label.row { color: rgba(255, 255, 255, 0.78); cursor: pointer; }

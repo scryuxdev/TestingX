@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>DETECTIVE OSINT</h1>
+    <span id="ver" class="dim"></span>
+  </header>
+
+  <section class="card">
+    <h2>Modo de la extension</h2>
+    <div id="modeSeg" class="seg">
+      <button id="modeNormal" data-mode="normal" class="btn seg-btn">Normal</button>
+      <button id="modeOsint" data-mode="osint" class="btn seg-btn">Detective OSINT</button>
+    </div>
+    <div id="modeHint" class="dim small">...</div>
+    <label class="row" style="margin-top:8px">
+      <input type="checkbox" id="copresence"> Registrar co-presencia automatica
+    </label>
+    <label class="row" style="margin-top:8px">
+      <input type="checkbox" id="webMode"> Interfaz extendida (modo web: pantalla grande + linea de tiempo + DeepScan de alts)
+    </label>
+    <label class="row" style="margin-top:8px">
+      <input type="checkbox" id="fullSocial"> Modo completo de amigos (v1.12 testers: lista publica en pantalla y exportaciones; OFF = modo estricto con justificacion/auditoria y sin exportacion)
+    </label>
+    <div class="rowbtns">
+      <button id="pollNow" class="btn">Sondear presencia ahora</button>
+      <span id="pollOut" class="dim small"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Pesos de senales (0-100)</h2>
+    <div id="weights"></div>
+    <button id="resetWeights" class="btn ghost">Restaurar por defecto</button>
+  </section>
+
+  <section class="card">
+    <h2>Listas versionadas</h2>
+    <input id="remoteUrl" class="input" placeholder="URL del JSON remoto (raw.githubusercontent.com/...)">
+    <div class="rowbtns">
+      <button id="saveList" class="btn">Guardar y refrescar</button>
+      <button id="importLocal" class="btn ghost">Lista local (.json)</button>
+      <input type="file" id="localFile" accept=".json" hidden>
+    </div>
+    <div id="listStatus" class="dim small"></div>
+  </section>
+
+  <section class="card">
+    <h2>Bloxlink (guilds)</h2>
+    <input id="guilds" class="input" placeholder="IDs de guild separados por coma">
+    <button id="saveGuilds" class="btn">Guardar guilds</button>
+  </section>
+
+  <section class="card">
+    <h2>Snapshots entre moderadores</h2>
+    <div class="rowbtns">
+      <button id="exportSnap" class="btn">Exportar .json</button>
+      <button id="importSnapBtn" class="btn ghost">Importar .json</button>
+      <input type="file" id="snapFile" accept=".json" hidden>
+    </div>
+    <div id="snapOut" class="dim small"></div>
+  </section>
+
+  <section class="card">
+    <h2>Estado</h2>
+    <div id="stats" class="dim small">...</div>
+  </section>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
