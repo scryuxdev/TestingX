@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "RBLX Detective OSINT",
+  "version": "1.16.0",
+  "author": "RBLX Detective OSINT",
+  "minimum_chrome_version": "102",
+  "description": "Base ReBTRoblox (revival actualizado) + capa nativa WASM (rust-core y cpp-math). Panel Detective en pestanas (estilo BetterBlox), tema monocromo tipo intelbyte, iconos de grupos, presencia respetando privacidad, counts sociales, juegos creados, inventario bajo demanda, dossier, alts con correccion de falsos positivos, pivoteo local de alias, grafo exportable y pestana Discord OSINT (Snowflakes local, invitaciones publicas, Bloxlink, sandbox 4x4 de conectores, sin self-bots ni tokens). v1.16: orden estable de grupos (marcados > owner/admin > tamano), ZONA DE AMIGOS filtrable en el panel, card de MEDALLAS paginada (por tandas, sin lag ni freeze ni RAM), DeepScan anti-falsos positivos (badges masivos ignorados + corroboracion de 2 senales + descartar candidato + limpieza de aristas debiles) y Discord SOLO REVISAR (lectura pura) + SANDBOX baseplate 4x4 para conectar conectores visualmente.",
+  "permissions": [
+    "storage",
+    "downloads",
+    "alarms"
+  ],
+  "host_permissions": [
+    "*://*.roblox.com/*",
+    "*://api.blox.link/*",
+    "*://raw.githubusercontent.com/*",
+    "*://discord.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background/index.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.roblox.com/*",
+        "*://web.roblox.com/*"
+      ],
+      "exclude_matches": [
+        "*://*/userads/*",
+        "*://*/user-sponsorship/*",
+        "*://*/*/userads/*",
+        "*://*/*/user-sponsorship/*"
+      ],
+      "js": [
+        "shared/constants.js",
+        "shared/storage.js",
+        "content/dom.js",
+        "content/pages.js",
+        "content/detective.js",
+        "content/panel.js",
+        "content/ui.js"
+      ],
+      "css": [
+        "content/panel.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "RBLX Detective OSINT"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
