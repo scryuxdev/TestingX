@@ -1,0 +1,1212 @@
+/* RBLX Detective OSINT - content/panel.css
+   v1.8: TEMA MONOCROMO tipo intelbyte.cc (negro/blanco, hairlines, labels
+   monospace con tracking, acento ambar SOLO para avisos). Se elimina por
+   completo el verde fosforo del tema terminal anterior.
+   Todas las clases llevan prefijo rdo- para no chocar con Roblox.
+   v1.8: layout organizado estilo BetterBlox (.rdo-layout + .rdo-nav):
+   en compacto la nav es una tira de pestañas horizontal; en modo web pasa
+   a barra lateral vertical (como la pagina de ajustes de BetterBlox).
+   Las animaciones usan unicamente transform/opacity (regla del proyecto:
+   nada de dibujar UI desde Rust/C++; ahi van solo los calculos). */
+
+/* ---------- Tokens de diseño (scoped al modal) ---------- */
+#rdo-modal {
+  /* Monocromo intelbyte: superficies casi negras, texto blanco escalonado */
+  --rdo-bg: #050506;
+  --rdo-bg-2: #0a0a0c;
+  --rdo-line: rgba(255, 255, 255, 0.1);
+  --rdo-line-2: rgba(255, 255, 255, 0.06);
+  --rdo-line-strong: rgba(255, 255, 255, 0.35);
+  --rdo-text: #f2f2f2;
+  --rdo-text-2: rgba(255, 255, 255, 0.78);
+  --rdo-dim: rgba(255, 255, 255, 0.5);
+  --rdo-dim-2: rgba(255, 255, 255, 0.34);
+  --rdo-amber: #c9a15b; /* unico acento: avisos/bloqueos, como intelbyte */
+  --rdo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rdo-mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", "Roboto Mono", Consolas, Menlo, monospace;
+}
+
+/* ==================================================================== */
+/* Boton flotante (FAB) + modal propio + selector de modo               */
+/* ==================================================================== */
+
+#rdo-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: rgba(10, 10, 12, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2147483647;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  transition: transform 0.4s var(--rdo-ease), border-color 0.4s var(--rdo-ease);
+}
+#rdo-fab:hover { transform: scale(1.06); border-color: rgba(255, 255, 255, 0.5); }
+#rdo-fab .rdo-fab-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(5, 5, 6, 0.9);
+  transition: background 0.3s ease;
+}
+#rdo-fab.rdo-osint .rdo-fab-dot {
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+}
+
+#rdo-modal {
+  position: fixed;
+  right: 16px;
+  bottom: 70px;
+  width: 380px;
+  max-height: 76vh;
+  display: none;
+  flex-direction: column;
+  background:
+    radial-gradient(80% 55% at 22% 12%, rgba(255, 255, 255, 0.055), transparent 60%),
+    radial-gradient(70% 55% at 82% 92%, rgba(255, 255, 255, 0.04), transparent 62%),
+    var(--rdo-bg);
+  border: 1px solid var(--rdo-line);
+  border-radius: 14px;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--rdo-text-2);
+  font-family: "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  z-index: 2147483647;
+  overflow: hidden;
+}
+#rdo-modal.rdo-open { display: flex; }
+
+/* Modo Detective OSINT: el mismo monocromo con tipografia mas marcada */
+#rdo-modal.rdo-terminal {
+  font-family: var(--rdo-mono);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.rdo-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--rdo-line-2);
+}
+.rdo-modal-title {
+  font-family: var(--rdo-mono);
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.92);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.rdo-modal-close {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--rdo-line);
+  border-radius: 999px;
+  font-family: var(--rdo-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.rdo-modal-close:hover { background: #fff; color: #050506; border-color: #fff; }
+
+/* Interruptor Normal <-> Detective OSINT (pills, hover invertido) */
+.rdo-mswitch {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--rdo-line-2);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+.rdo-msw-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.45);
+  font-family: var(--rdo-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.3s var(--rdo-ease), color 0.3s var(--rdo-ease), border-color 0.3s var(--rdo-ease);
+}
+.rdo-msw-btn:hover { color: #fff; }
+.rdo-msw-btn.active { background: #fff; color: #050506; border-color: #fff; }
+
+.rdo-modal-body {
+  overflow-y: auto;
+  padding: 8px;
+  min-height: 0;
+}
+.rdo-modal-body .rdo-panel {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* Vista del Modo Normal: limpia, monocroma */
+.rdo-normal-view { padding: 16px 12px; line-height: 1.6; }
+.rdo-nv-badge {
+  display: inline-block;
+  background: transparent;
+  color: #fff;
+  border: 1px solid var(--rdo-line-strong);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: var(--rdo-mono);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.rdo-nv-title { font-weight: 400; color: #fff; margin-bottom: 6px; }
+.rdo-normal-view p { margin: 6px 0; color: var(--rdo-dim); }
+.rdo-normal-view p b { color: var(--rdo-text-2); font-weight: 400; }
+
+.rdo-osint-hint {
+  padding: 18px 12px;
+  color: var(--rdo-dim);
+  text-align: center;
+  line-height: 1.7;
+  font-family: var(--rdo-mono);
+  font-size: 11px;
+}
+
+/* ==================================================================== */
+/* Panel + layout BetterBlox (nav de pestañas + contenido)              */
+/* ==================================================================== */
+
+.rdo-modal-panel { display: flex; flex-direction: column; min-height: 0; }
+
+.rdo-panel {
+  width: 100%;
+  min-height: 0;
+  color: var(--rdo-text-2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rdo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 6px;
+  border-bottom: 1px solid var(--rdo-line-2);
+}
+.rdo-head-info { min-width: 0; }
+.rdo-title {
+  font-family: var(--rdo-mono);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 10px;
+  color: #fff;
+}
+.rdo-sub {
+  font-family: var(--rdo-mono);
+  font-size: 10px;
+  color: var(--rdo-dim-2);
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rdo-head-btns { display: flex; gap: 4px; }
+
+.rdo-body {
+  overflow-y: auto;
+  padding: 8px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rdo-panel.rdo-minimized .rdo-body { display: none; }
+.rdo-empty { color: var(--rdo-dim); text-align: center; padding: 12px 0; font-family: var(--rdo-mono); font-size: 11px; }
+
+/* Layout: nav + contenido de la pestaña activa */
+.rdo-layout { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+
+/* Nav compacta: tira de pestañas mono con scroll lateral */
+.rdo-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--rdo-line-2);
+}
+.rdo-nav::-webkit-scrollbar { display: none; }
+.rdo-navbtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--rdo-line);
+  border-radius: 999px;
+  color: var(--rdo-dim);
+  font-family: var(--rdo-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.3s var(--rdo-ease), color 0.3s var(--rdo-ease), border-color 0.3s var(--rdo-ease);
+}
+.rdo-navbtn:hover { color: #fff; border-color: var(--rdo-line-strong); }
+.rdo-navbtn.active { background: #fff; color: #050506; border-color: #fff; }
+.rdo-navbtn .rdo-navnum { font-size: 8px; letter-spacing: 0.06em; opacity: 0.55; }
+
+/* Contenido de la pestaña */
+.rdo-content { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+
+/* Secciones: hairline superior + label mono (estilo intelbyte) */
+.rdo-sec {
+  border-top: 1px solid var(--rdo-line);
+  padding-top: 10px;
+  transition: border-color 0.4s var(--rdo-ease);
+}
+.rdo-sec:hover { border-top-color: rgba(255, 255, 255, 0.3); }
+.rdo-sec h3 {
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rdo-klabel {
+  font-family: var(--rdo-mono);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+.rdo-dim { color: var(--rdo-dim); font-size: 11px; line-height: 1.5; }
+
+/* ==================================================================== */
+/* Barra de acciones global + insignia del motor nativo                 */
+/* ==================================================================== */
+
+.rdo-actionbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 2px 0 4px;
+}
+.rdo-wasm-badge {
+  margin-left: auto;
+  font-family: var(--rdo-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--rdo-dim-2);
+  border: 1px dashed var(--rdo-line);
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+.rdo-wasm-badge.rdo-wasm-on { color: #fff; border-style: solid; border-color: var(--rdo-line-strong); }
+
+/* ==================================================================== */
+/* Piezas base: botones, inputs, chips, badges                          */
+/* ==================================================================== */
+
+.rdo-btn {
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--rdo-line);
+  border-radius: 999px;
+  font-family: var(--rdo-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  cursor: pointer;
+  transition: background 0.3s var(--rdo-ease), color 0.3s var(--rdo-ease),
+              border-color 0.3s var(--rdo-ease), transform 0.2s var(--rdo-ease), opacity 0.2s ease;
+}
+.rdo-btn:hover:enabled { background: #fff; color: #050506; border-color: #fff; }
+.rdo-btn:active:enabled { transform: translateY(1px) scale(0.98); opacity: 0.85; }
+.rdo-btn:disabled { opacity: 0.35; cursor: default; }
+.rdo-accent { border-color: var(--rdo-line-strong); color: #fff; }
+
+.rdo-input {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--rdo-line);
+  color: var(--rdo-text);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-family: var(--rdo-mono);
+  font-size: 11px;
+  flex: 1 1 110px;
+  min-width: 0;
+  transition: border-color 0.25s var(--rdo-ease);
+}
+.rdo-input::placeholder { color: var(--rdo-dim-2); }
+.rdo-input:focus { outline: none; border-color: rgba(255, 255, 255, 0.45); }
+
+.rdo-note {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--rdo-line);
+  color: var(--rdo-text);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-family: var(--rdo-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.rdo-note::placeholder { color: var(--rdo-dim-2); }
+.rdo-note:focus { outline: none; border-color: rgba(255, 255, 255, 0.45); }
+.rdo-btnrow { display: flex; gap: 6px; flex-wrap: wrap; }
+.rdo-linkrow { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+
+.rdo-chip {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--rdo-line);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-family: var(--rdo-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+/* Insignia solida blanca (como .demo-kind--stealer de intelbyte) */
+.rdo-badge {
+  display: inline-block;
+  background: #fff;
+  color: #050506;
+  font-family: var(--rdo-mono);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.rdo-alert { margin: 3px 0; color: var(--rdo-amber); font-size: 11px; line-height: 1.5; }
+.rdo-alert::before { content: '\25B2 '; font-size: 8px; }
+
+/* ==================================================================== */
+/* Resumen: identidad, presencia, riesgo                                */
+/* ==================================================================== */
+
+.rdo-idgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rdo-idcell {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--rdo-line-2);
+  border-radius: 8px;
+  padding: 7px 4px;
+  text-align: center;
+  overflow: hidden;
+  transition: transform 0.3s var(--rdo-ease), border-color 0.3s var(--rdo-ease);
+}
+.rdo-idcell:hover { transform: translateY(-2px); border-color: var(--rdo-line); }
+.rdo-idcell span {
+  display: block;
+  font-family: var(--rdo-mono);
+  color: var(--rdo-dim-2);
+  font-size: 7.5px;
+  letter-spacing: 0.18em;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+}
+.rdo-idcell b {
+  display: block;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Presencia: monocromo por estado. Confirmado = solido blanco; oculto o
+   sin confirmacion = dashed con ambar (unico acento); web = gris. */
+.rdo-pres {
+  border: 1px solid var(--rdo-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+.rdo-pres b { color: #fff; font-weight: 400; letter-spacing: 0.04em; }
+.rdo-pres-game { border-color: rgba(255, 255, 255, 0.75); background: rgba(255, 255, 255, 0.07); }
+.rdo-pres-stale { border-style: dashed; border-color: var(--rdo-amber); background: rgba(201, 161, 91, 0.05); }
+.rdo-pres-priv { border-style: dashed; border-color: var(--rdo-amber); background: rgba(201, 161, 91, 0.06); }
+.rdo-pres-web { border-color: var(--rdo-line-strong); background: rgba(255, 255, 255, 0.04); }
+.rdo-pres-off { border-color: var(--rdo-line); background: rgba(255, 255, 255, 0.015); }
+.rdo-pres-off b { color: var(--rdo-dim); }
+.rdo-pres-unknown { border-style: dotted; color: var(--rdo-dim); }
+.rdo-pres-inf { margin: 4px 0 2px; font-size: 11px; line-height: 1.55; }
+.rdo-pres-inf .rdo-dim { font-size: 10px; }
+
+/* Riesgo: placa monocroma con glow blanco intensificado por cpp-math
+   (variable --rdo-glow en [0,1], la pone panel.js) */
+.rdo-risk {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: var(--rdo-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  margin-bottom: 8px;
+  border: 1px solid transparent;
+}
+.rdo-risk b { font-weight: 500; }
+.rdo-risk.crit {
+  background: #fff;
+  color: #050506;
+  border-color: #fff;
+  box-shadow: 0 0 calc(26px * var(--rdo-glow, 0)) rgba(255, 255, 255, 0.5);
+}
+.rdo-risk.alto {
+  background: transparent;
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 calc(20px * var(--rdo-glow, 0)) rgba(255, 255, 255, 0.28);
+}
+.rdo-risk.medio { background: transparent; color: var(--rdo-text-2); border: 1px dashed rgba(255, 255, 255, 0.55); }
+.rdo-risk.bajo { background: transparent; color: var(--rdo-dim); border-color: var(--rdo-line); }
+.rdo-reason { margin: 4px 0; line-height: 1.5; font-size: 11px; }
+
+/* ==================================================================== */
+/* Alts, pivoteo                                                        */
+/* ==================================================================== */
+
+.rdo-members { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.rdo-member {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--rdo-line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  color: var(--rdo-text-2);
+}
+.rdo-edge { margin: 4px 0; line-height: 1.5; font-size: 11px; }
+.rdo-edge b { color: #fff; font-weight: 400; }
+.rdo-enginetag {
+  font-family: var(--rdo-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--rdo-line);
+  border-radius: 999px;
+  padding: 1px 7px;
+  color: var(--rdo-dim);
+}
+.rdo-pivot-item {
+  margin: 4px 0;
+  line-height: 1.5;
+  border-bottom: 1px dashed var(--rdo-line-2);
+  padding-bottom: 4px;
+  font-size: 11px;
+}
+.rdo-pivot-item b { color: #fff; font-weight: 400; }
+.rdo-pivot-out .rdo-dsub { margin-top: 6px; }
+
+/* ==================================================================== */
+/* Historial: grid 4x4                                                  */
+/* ==================================================================== */
+
+.rdo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rdo-cell {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--rdo-line-2);
+  border-radius: 8px;
+  padding: 4px;
+  font-size: 9px;
+  text-align: center;
+  overflow: hidden;
+  transition: transform 0.3s var(--rdo-ease), opacity 0.3s var(--rdo-ease), border-color 0.3s var(--rdo-ease);
+}
+.rdo-cell:hover { transform: translateY(-2px); opacity: 0.92; border-color: var(--rdo-line); }
+.rdo-cell img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+  background: rgba(255, 255, 255, 0.04);
+}
+.rdo-cell-noimg {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  color: var(--rdo-dim-2);
+  font-family: var(--rdo-mono);
+}
+.rdo-cell-name {
+  margin-top: 3px;
+  color: var(--rdo-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rdo-cell-name.rdo-hidden { color: var(--rdo-amber); font-style: italic; }
+.rdo-cell-meta { color: var(--rdo-dim-2); margin-top: 1px; font-size: 8px; }
+.rdo-cell-src { color: var(--rdo-dim-2); font-size: 7.5px; letter-spacing: 0.06em; }
+.rdo-pager { display: inline-flex; align-items: center; gap: 5px; font-family: var(--rdo-mono); font-size: 9px; color: var(--rdo-dim); }
+.rdo-sumline { font-size: 10px; margin: 0 0 6px; font-family: var(--rdo-mono); }
+
+/* ==================================================================== */
+/* Grupos (v1.8: con ICONO)                                             */
+/* ==================================================================== */
+
+.rdo-enc, .rdo-blx { margin: 4px 0; line-height: 1.5; font-size: 11px; }
+.rdo-enc b { color: #fff; font-weight: 400; }
+.rdo-blx b { color: #fff; font-weight: 400; }
+
+.rdo-grp {
+  display: flex;
+  flex-wrap: wrap; /* v1.16: el intel-out baja a fila propia sin aplastar el texto */
+  align-items: center;
+  gap: 9px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--rdo-line-2);
+  line-height: 1.45;
+}
+.rdo-grp:last-child { border-bottom: none; }
+.rdo-gicon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--rdo-line);
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.3s var(--rdo-ease), transform 0.3s var(--rdo-ease);
+}
+.rdo-grp:hover .rdo-gicon { border-color: var(--rdo-line-strong); transform: translateY(-1px); }
+.rdo-gicon-noimg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rdo-mono);
+  font-size: 14px;
+  color: var(--rdo-dim);
+}
+.rdo-grp-main { flex: 1; min-width: 0; font-size: 11px; }
+.rdo-grp-name {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 400;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s var(--rdo-ease);
+}
+.rdo-grp-name:hover { border-bottom-color: #fff; }
+.rdo-grp-meta { display: block; font-size: 10px; }
+.rdo-grp.rdo-flagged .rdo-grp-name { color: #fff; }
+.rdo-grp.rdo-flagged .rdo-grp-meta { color: var(--rdo-amber); }
+
+/* ==================================================================== */
+/* v1.15: salidas BAJO DEMANDA (intel de grupo / favoritos de universo / */
+/* bundles de asset). Sin border propio: heredan la fila del grupo.      */
+/* ==================================================================== */
+
+.rdo-gintel-out {
+  /* hija flex de .rdo-grp: baja a fila propia, alineada con el texto.
+     v1.16: flex 0 0 100% + :empty display none — antes min-width:100%
+     aplastaba .rdo-grp-main a 0px (el texto de TODOS los grupos salia
+     en una columna de una palabra: el "mal hecho" del reporte). */
+  flex: 0 0 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 0 6px 47px;
+}
+.rdo-gintel-out:empty { display: none; }
+.rdo-gfav-out, .rdo-bundles-out { padding: 0 0 6px 12px; }
+.rdo-gintel-out > *, .rdo-gfav-out > *, .rdo-bundles-out > * {
+  margin: 3px 0;
+  font-size: 10px;
+}
+
+/* ==================================================================== */
+/* Tarjeta Discord (OSINT)                                              */
+/* ==================================================================== */
+
+.rdo-dtabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0 6px; }
+.rdo-dtab {
+  background: transparent;
+  border: 1px solid var(--rdo-line);
+  border-radius: 999px;
+  color: var(--rdo-dim);
+  font-family: var(--rdo-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: background 0.3s var(--rdo-ease), color 0.3s var(--rdo-ease), border-color 0.3s var(--rdo-ease);
+}
+.rdo-dtab:hover { color: #fff; border-color: var(--rdo-line-strong); }
+.rdo-dtab.active { background: #fff; color: #050506; border-color: #fff; }
+
+.rdo-dkv {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.rdo-dkv > span:first-child {
+  color: var(--rdo-dim-2);
+  min-width: 88px;
+  font-family: var(--rdo-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.rdo-dkv b { color: var(--rdo-text); word-break: break-all; font-weight: 400; }
+
+.rdo-dprofile { display: flex; gap: 9px; align-items: flex-start; }
+.rdo-dprof-main { flex: 1; min-width: 0; }
+.rdo-davatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--rdo-line-strong);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.rdo-dcard {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--rdo-line);
+  border-radius: 10px;
+  padding: 8px;
+  margin: 6px 0;
+  font-size: 11px;
+}
+.rdo-dcard-main { flex: 1; min-width: 0; line-height: 1.5; }
+.rdo-dcard-main b { color: #fff; font-weight: 400; }
+.rdo-dicon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--rdo-line);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.rdo-dicon-noimg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--rdo-dim-2);
+  font-family: var(--rdo-mono);
+}
+.rdo-dcounts { color: var(--rdo-text-2); margin-top: 1px; }
+
+/* Avisos: dashed ambar (unico acento, como los "locked" de intelbyte) */
+.rdo-dnotice {
+  border: 1px dashed rgba(201, 161, 91, 0.45);
+  color: var(--rdo-amber);
+  border-radius: 8px;
+  padding: 5px 9px;
+  margin: 5px 0;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.rdo-dnotice.inline {
+  display: inline-block;
+  margin: 0 0 0 4px;
+  padding: 1px 7px;
+}
+.rdo-dsrc { font-size: 9px; letter-spacing: 0.06em; margin-top: 4px; font-family: var(--rdo-mono); }
+.rdo-dsub {
+  margin: 9px 0 4px;
+  font-family: var(--rdo-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+.rdo-disc-status { font-family: var(--rdo-mono); font-size: 10px; margin-top: 4px; line-height: 1.5; }
+
+.rdo-dreview {
+  border-left: 1px solid var(--rdo-line);
+  padding: 3px 0 3px 9px;
+  margin: 5px 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.rdo-dreview b { color: var(--rdo-text-2); font-weight: 400; }
+.rdo-dchip {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--rdo-line);
+  color: var(--rdo-text-2);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-family: var(--rdo-mono);
+  font-size: 9px;
+}
+
+.rdo-dcfg {
+  margin-top: 10px;
+  border: 1px dashed var(--rdo-line);
+  border-radius: 10px;
+  padding: 7px 9px;
+}
+.rdo-dcfg summary {
+  cursor: pointer;
+  font-family: var(--rdo-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rdo-dim);
+}
+.rdo-dcfg summary:hover { color: #fff; }
+.rdo-dcfg .rdo-input,
+.rdo-dcfg .rdo-cfg-ta {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0 0;
+}
+.rdo-cfg-hint { font-size: 9px; margin-top: 6px; line-height: 1.6; }
+
+/* ==================================================================== */
+/* Modo web: extras (linea de tiempo, DeepScan)                         */
+/* ==================================================================== */
+
+.rdo-tl-list { max-height: 240px; overflow-y: auto; margin-top: 8px; }
+.rdo-tl-item {
+  padding: 5px 2px;
+  font-size: 11px;
+  line-height: 1.5;
+  border-bottom: 1px dashed var(--rdo-line-2);
+}
+.rdo-tl-item:last-child { border-bottom: none; }
+.rdo-tl-item .rdo-chip { margin-right: 6px; }
+
+.rdo-deep-list { margin-top: 8px; max-height: 280px; overflow-y: auto; }
+.rdo-deep-item {
+  padding: 7px 10px;
+  margin: 6px 0;
+  font-size: 11px;
+  line-height: 1.55;
+  border: 1px solid var(--rdo-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.rdo-deep-item b { color: #fff; font-weight: 400; }
+.rdo-deep-item i { color: var(--rdo-dim); font-style: normal; font-family: var(--rdo-mono); font-size: 10px; }
+.rdo-deep-item.rdo-deep-mid { border-color: rgba(201, 161, 91, 0.5); }
+.rdo-deep-item.rdo-deep-strong { border-color: #fff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.08); }
+
+/* ==================================================================== */
+/* Modo web (interfaz extendida): modal grande + sidebar vertical        */
+/* ==================================================================== */
+
+.rdo-webonly { display: none; }
+
+#rdo-modal.rdo-web {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4vh;
+  width: min(94vw, 1360px);
+  height: min(88vh, 860px);
+  max-height: none;
+}
+
+/* Sidebar estilo BetterBlox: nav vertical a la izquierda, contenido a la
+   derecha con scroll propio */
+#rdo-panel.rdo-web .rdo-layout {
+  flex-direction: row;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  min-height: 0;
+}
+#rdo-panel.rdo-web .rdo-nav {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  overflow-x: visible;
+  overflow-y: auto;
+  border-bottom: none;
+  padding: 0;
+  position: sticky;
+  top: 0;
+}
+#rdo-panel.rdo-web .rdo-navbtn {
+  justify-content: flex-start;
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: 0 999px 999px 0;
+  padding: 7px 12px;
+  font-size: 10px;
+  transition: background 0.3s var(--rdo-ease), color 0.3s var(--rdo-ease), border-color 0.3s var(--rdo-ease);
+}
+#rdo-panel.rdo-web .rdo-navbtn:hover { background: rgba(255, 255, 255, 0.05); border-left-color: var(--rdo-line); }
+#rdo-panel.rdo-web .rdo-navbtn.active { background: rgba(255, 255, 255, 0.08); border-left-color: #fff; }
+#rdo-panel.rdo-web .rdo-navbtn .rdo-navnum { min-width: 16px; }
+#rdo-panel.rdo-web .rdo-content { overflow-y: auto; min-height: 0; padding-right: 4px; }
+#rdo-panel.rdo-web .rdo-body { flex: 1; min-height: 0; }
+#rdo-panel.rdo-web .rdo-webonly { display: block; }
+#rdo-panel.rdo-web.rdo-minimized .rdo-body { display: none; }
+
+/* Grid de identidad mas ancho en modo web */
+#rdo-panel.rdo-web .rdo-idgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#rdo-panel.rdo-web .rdo-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+
+/* ==================================================================== */
+/* Detalles finos: seleccion, scroll, focus                             */
+/* ==================================================================== */
+
+/* Etiqueta de la nav (span dentro del boton) */
+.rdo-navlabel { overflow: hidden; text-overflow: ellipsis; }
+
+/* Salida del decodificador de Snowflakes (v1.7) */
+.rdo-disc-decode-out { margin-top: 4px; }
+.rdo-disc-decode-out:empty { display: none; }
+
+/* Contenedor de senales de riesgo */
+.rdo-reasons { margin-top: 2px; }
+
+#rdo-modal ::selection { background: rgba(255, 255, 255, 0.92); color: #050506; }
+#rdo-modal a { color: #fff; }
+#rdo-modal :focus-visible { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: 2px; }
+
+.rdo-body::-webkit-scrollbar,
+.rdo-content::-webkit-scrollbar,
+.rdo-tl-list::-webkit-scrollbar,
+.rdo-deep-list::-webkit-scrollbar,
+#rdo-modal-body::-webkit-scrollbar,
+#rdo-panel.rdo-web .rdo-nav::-webkit-scrollbar { width: 8px; height: 8px; }
+.rdo-body::-webkit-scrollbar-thumb,
+.rdo-content::-webkit-scrollbar-thumb,
+.rdo-tl-list::-webkit-scrollbar-thumb,
+.rdo-deep-list::-webkit-scrollbar-thumb,
+#rdo-modal-body::-webkit-scrollbar-thumb,
+#rdo-panel.rdo-web .rdo-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+.rdo-body::-webkit-scrollbar-track,
+#rdo-modal-body::-webkit-scrollbar-track { background: transparent; }
+
+/* ===== v1.11: revelacion excepcional de amigos (minimizacion) =====
+   Caja monocroma con borde ambar (unico acento de aviso, como intelbyte):
+   comunica "acto delicado y auditable", no un boton mas del panel. */
+.rdo-fr-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 161, 91, 0.35);
+  background: rgba(201, 161, 91, 0.05);
+  display: grid;
+  gap: 8px;
+}
+.rdo-fr-box .rdo-dim { font-size: 11px; line-height: 1.5; }
+.rdo-fr-reason {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--rdo-bg-2);
+  border: 1px solid var(--rdo-line);
+  color: var(--rdo-text-2);
+  font-family: var(--rdo-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.rdo-fr-reason:focus { outline: none; border-color: var(--rdo-line-strong); }
+.rdo-fr-reason::placeholder { color: var(--rdo-dim-2); }
+.rdo-fr-status { font-size: 11px; font-family: var(--rdo-mono); }
+
+/* ==================================================================== */
+/* v1.16: ZONA DE AMIGOS + CARD DE MEDALLAS + REVIEW + SANDBOX 4x4      */
+/* ==================================================================== */
+
+/* Sentinel invisible del render por tandas */
+.rdo-chunk-sentinel { height: 1px; }
+
+/* ---------- Zona de amigos (pestaña Red) ---------- */
+.rdo-fz {
+  margin: 8px 0;
+  border: 1px solid var(--rdo-line);
+  background: var(--rdo-bg-2);
+}
+.rdo-fz-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rdo-line-2);
+}
+.rdo-fz-title {
+  font-family: var(--rdo-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #fff;
+  white-space: nowrap;
+}
+.rdo-fz-head .rdo-input { flex: 1; min-width: 0; }
+.rdo-fz-count { font-family: var(--rdo-mono); font-size: 10px; white-space: nowrap; }
+.rdo-fz-list {
+  max-height: 220px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.25) transparent;
+}
+.rdo-fz-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 10px;
+  font-size: 11px;
+  line-height: 1.6;
+  border-bottom: 1px solid var(--rdo-line-2);
+}
+.rdo-fz-row:last-child { border-bottom: none; }
+.rdo-fz-name {
+  color: var(--rdo-text);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--rdo-line-strong);
+}
+.rdo-fz-name:hover { color: #fff; border-bottom-color: #fff; }
+.rdo-fz-row .rdo-dim { font-family: var(--rdo-mono); font-size: 10px; }
+.rdo-fz-note { padding: 6px 10px; font-size: 10px; font-family: var(--rdo-mono); line-height: 1.5; border-top: 1px solid var(--rdo-line-2); }
+
+/* ---------- Card de medallas (pestaña Datos) ---------- */
+.rdo-bdg-card {
+  margin-top: 8px;
+  border: 1px solid var(--rdo-line);
+  background: var(--rdo-bg-2);
+}
+.rdo-bdg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rdo-line-2);
+}
+.rdo-bdg-head .rdo-input { flex: 1; min-width: 0; }
+.rdo-bdg-count { font-family: var(--rdo-mono); font-size: 10px; white-space: nowrap; }
+.rdo-bdg-list {
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.25) transparent;
+}
+.rdo-bdg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--rdo-line-2);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.rdo-bdg-row:last-child { border-bottom: none; }
+.rdo-bdg-name { color: var(--rdo-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rdo-bdg-row .rdo-dim { font-family: var(--rdo-mono); font-size: 10px; }
+.rdo-bdg-status { padding: 6px 10px; font-size: 10px; font-family: var(--rdo-mono); border-top: 1px solid var(--rdo-line-2); }
+
+/* ---------- Review solo-lectura de Discord ---------- */
+.rdo-review-card {
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid var(--rdo-line-strong);
+  background: var(--rdo-bg-2);
+}
+.rdo-review-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rdo-cfg-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-family: var(--rdo-mono);
+  color: var(--rdo-text-2);
+  cursor: pointer;
+}
+.rdo-cfg-check input { accent-color: #fff; }
+
+/* Botones pequenos de correccion del grafo */
+.rdo-edge-del { padding: 0 6px; font-size: 10px; line-height: 1.4; margin-left: 6px; }
+.rdo-deep-dismiss { padding: 0 6px; font-size: 10px; line-height: 1.4; margin-left: 6px; }
+.rdo-deep-dismiss:hover { border-color: var(--rdo-amber); color: var(--rdo-amber); }
+
+/* ---------- SANDBOX: baseplate 4x4 (fuera del modal: tokens propios) ---------- */
+#rdo-sbx {
+  /* mismos tokens que #rdo-modal: vive en document.body */
+  --rdo-bg: #050506;
+  --rdo-bg-2: #0a0a0c;
+  --rdo-line: rgba(255, 255, 255, 0.1);
+  --rdo-line-2: rgba(255, 255, 255, 0.06);
+  --rdo-line-strong: rgba(255, 255, 255, 0.35);
+  --rdo-text: #f2f2f2;
+  --rdo-text-2: rgba(255, 255, 255, 0.78);
+  --rdo-dim: rgba(255, 255, 255, 0.5);
+  --rdo-dim-2: rgba(255, 255, 255, 0.34);
+  --rdo-amber: #c9a15b;
+  --rdo-mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", "Roboto Mono", Consolas, Menlo, monospace;
+}
+.rdo-sbx-card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  z-index: 2147483647;
+  padding: 14px;
+  background:
+    radial-gradient(80% 55% at 22% 12%, rgba(255, 255, 255, 0.055), transparent 60%),
+    #050506;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  color: var(--rdo-text);
+  font-family: var(--rdo-mono);
+}
+.rdo-sbx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rdo-sbx-hint { font-size: 10px; line-height: 1.55; color: var(--rdo-dim); margin-bottom: 10px; }
+.rdo-sbx-hint b { color: var(--rdo-text); font-weight: 400; }
+.rdo-sbx-wrap { position: relative; }
+.rdo-sbx-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  /* v1.16: capa visible ENCIMA de la rejilla (z-index 2). Las lineas son
+     puramente visuales: pointer-events none tambien en el stroke, para que
+     un conector que cruza una celda nunca robe el clic. Quitar se hace
+     desde la lista de conectores de abajo (fiable, doble confirmacion). */
+  z-index: 2;
+}
+.rdo-sbx-edge {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
+}
+.rdo-sbx-edge-ex { stroke: rgba(255, 255, 255, 0.45); stroke-dasharray: 4 3; }
+.rdo-sbx-edge[data-pending="1"] { stroke: var(--rdo-amber); stroke-width: 3; }
+/* La rejilla: baseplate negro con hairlines, como el grid del studio */
+.rdo-sbx-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background:
+    linear-gradient(var(--rdo-line-2), var(--rdo-line-2)) 0 0 / 100% 1px no-repeat,
+    #000;
+  border: 1px solid var(--rdo-line-strong);
+}
+.rdo-sbx-cell {
+  position: relative;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--rdo-line-2);
+  cursor: pointer;
+  transition: background 0.25s var(--rdo-ease), border-color 0.25s var(--rdo-ease);
+}
+.rdo-sbx-cell:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--rdo-line-strong); }
+.rdo-sbx-cell.sel { border-color: #fff; box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.12); }
+.rdo-sbx-node {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  border: 1px solid var(--rdo-line-strong);
+  background: var(--rdo-bg-2);
+  color: #fff;
+}
+.rdo-sbx-node-r { border-radius: 2px; }
+.rdo-sbx-node-d { border-radius: 50%; }
+.rdo-sbx-label {
+  max-width: 100%;
+  font-size: 9px;
+  color: var(--rdo-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rdo-sbx-status { margin-top: 8px; font-size: 10px; line-height: 1.5; }
+
+/* v1.16: lista de conectores bajo la baseplate (quitar fiable, sin
+   depender de clicar la linea fina del SVG que cruza las celdas) */
+.rdo-sbx-edges { margin-top: 8px; }
+.rdo-sbx-edges:empty { display: none; }
+.rdo-sbx-edge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--rdo-line-2);
+  border-bottom: none;
+  font-size: 10px;
+  color: var(--rdo-text-2);
+}
+.rdo-sbx-edge-row:last-child { border-bottom: 1px solid var(--rdo-line-2); }
+.rdo-sbx-edge-row.rdo-pending { border-color: var(--rdo-amber); color: var(--rdo-amber); }
+.rdo-sbx-edge-row .rdo-dim { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rdo-sbx-edge-row .rdo-btn { flex: none; }
